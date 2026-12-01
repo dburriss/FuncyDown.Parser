@@ -11,12 +11,17 @@
         <PackageProjectUrl>https://github.com/dburriss/FuncyDown.Parser</PackageProjectUrl>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageTags>Markdown Parser Transformer</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageReleaseNotes>
             # 0.0.1
             - Initial release of parser and transformer
             - Tables not supported
         </PackageReleaseNotes>
     </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="../README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
 
     <ItemGroup>
         <Compile Include="Parser.fs" />
