@@ -1,36 +1,28 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-    <PropertyGroup>
-        <TargetFramework>netstandard2.0</TargetFramework>
-        <Version>0.0.1</Version>
-        <PackageId>FuncyDown.Parser</PackageId>
-        <Title>FuncyDown Parser</Title>
-        <Authors>Devon Burriss</Authors>
-        <Description>Parses simple markdown files generated from FuncyDown back to FuncyDown types.</Description>
-        <Copyright>Devon Burriss 2021</Copyright>
-        <PackageProjectUrl>https://github.com/dburriss/FuncyDown.Parser</PackageProjectUrl>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageTags>Markdown Parser Transformer</PackageTags>
-        <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageReleaseNotes>
-            # 0.0.1
-            - Initial release of parser and transformer
-            - Tables not supported
-        </PackageReleaseNotes>
-    </PropertyGroup>
-
-    <ItemGroup>
-        <None Include="../README.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <Compile Include="Parser.fs" />
-        <Compile Include="Transformer.fs" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="FParsec" Version="1.1.1" />
-      <PackageReference Include="FuncyDown" Version="1.1.0" />
-    </ItemGroup>
-
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Version>0.1.0</Version>
+    <PackageId>FuncyDown.Parser</PackageId>
+    <Title>FuncyDown Parser</Title>
+    <Authors>Devon Burriss</Authors>
+    <Description>Parses simple markdown files generated from FuncyDown back to FuncyDown types.</Description>
+    <Copyright>Devon Burriss 2021</Copyright>
+    <PackageProjectUrl>https://github.com/dburriss/FuncyDown.Parser</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>Markdown Parser Transformer</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>Drop .NET 5 support</PackageReleaseNotes>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Parser.fs" />
+    <Compile Include="Transformer.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FParsec" Version="1.1.1" />
+    <PackageReference Include="FuncyDown" Version="1.1.0" />
+  </ItemGroup>
 </Project>
