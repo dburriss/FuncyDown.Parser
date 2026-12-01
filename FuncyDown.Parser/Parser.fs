@@ -158,8 +158,8 @@ module Document =
             match (run parser markdown) with
             | Success (xs,_,_) -> { Elements = xs }
             | Failure (errorMsg,error,state) ->
-                Debug.WriteLine(sprintf "ERROR: %A" error)
-                Debug.WriteLine(sprintf "USER STATE: %A" state)
+                Debug.WriteLine("ERROR: " + error.ToString())
+                Debug.WriteLine("USER STATE: " + string state)
                 
                 errorMsg |> failwith errorMsg
         
