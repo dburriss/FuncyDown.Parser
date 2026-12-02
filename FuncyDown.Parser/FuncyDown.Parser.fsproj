@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <PackageId>FuncyDown.Parser</PackageId>
     <Title>FuncyDown Parser</Title>
     <Authors>Devon Burriss</Authors>
@@ -12,7 +12,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>Markdown Parser Transformer</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Drop .NET 5 support</PackageReleaseNotes>
+    <PackageReleaseNotes>A nested list no longer makes `Document.parse` swallow the rest of the document. Lists now end at the first line that is not a list item.
+Lists accept `-` and `+` bullets, multi-digit ordered markers, and space (2/4) or tab indentation.
+The plain text parser no longer consumes to the end of input, so unrecognised lines no longer hide the elements after them.</PackageReleaseNotes>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="\" />
