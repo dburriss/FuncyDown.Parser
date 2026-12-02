@@ -17,7 +17,7 @@ module ParserHelpers =
     
     let manyCharsBetween popen pclose pchar = popen >>? manyCharsTill pchar pclose
     let anyStringBetween popen pclose = manyCharsBetween popen pclose anyChar
-    let indents = many (satisfy (fun c -> c = '\t'))
+    let indents : Parser<_> = many (satisfy (fun c -> c = '\t'))
     let dblNewline : Parser<_> = (newline.>>newline) |>> ignore
 
 module ElementParser =
@@ -65,39 +65,54 @@ module ElementParser =
         let toTitle s = String.emptyToOption s
         pipe2 alt (attempt srcAndTitle <|> src) (fun a (tar,tit) -> Link { Text = a;  Target = tar; Title = toTitle tit})
     
-    let private unorderedListRest : Parser<_> =
-        let items = indents.>>.?(skipString "* ">>?(manyCharsTill anyChar newline))
-        let list = many items
-        list
-            
-    let private orderedListRest : Parser<_> =
-        let ordered = (skipSatisfy isDigit .>>. skipString ". ")
-        let items = indents.>>.(ordered>>.(manyCharsTill anyChar newline))
-        let list = many items
-        list
-    
+    // A list item line: leading indent (spaces/tabs), a marker, then the rest of the line.
+    // The list ends at the first line that does not match (blank line, heading, fence, paragraph text, ...).
+    let private listIndent : Parser<int> =
+        many (satisfy (fun c -> c = ' ' || c = '\t'))
+        |>> (List.sumBy (fun c -> if c = '\t' then 4 else 1))
+
+    let private unorderedMarker : Parser<unit> =
+        (skipAnyOf "*-+" >>? skipChar ' ')
+
+    let private orderedMarker : Parser<unit> =
+        (skipMany1Satisfy isDigit >>? skipString ". ")
+
+    let private listItem (marker : Parser<unit>) : Parser<int * string> =
+        attempt (listIndent .>>. (marker >>. restOfLine true))
+
+    // Map raw indent widths onto nesting levels (0 = top level) so that 2, 3 or 4 spaces, or tabs, all work.
+    let private toLevels (items : (int * string) list) =
+        let rec go (stack : int list) acc items =
+            match items with
+            | [] -> List.rev acc
+            | (width, text) :: rest ->
+                let stack' =
+                    match stack with
+                    | [] -> [ width ]
+                    | _ ->
+                        let kept = stack |> List.skipWhile (fun w -> w > width)
+                        match kept with
+                        | top :: _ when top = width -> kept
+                        | _ -> width :: kept
+                let level = List.length stack' - 1
+                go stack' ({ Text = text; Intend = level } :: acc) rest
+        go [] [] items
+
     let list : Parser<_> =
-        let prepend = fun (h,ts) -> List.append [(List.empty,h)] ts
-        
-        let orderedFirst = (skipSatisfy isDigit .>>. skipString ". ")>>.(manyCharsTill anyChar newline)
-        
-        let ordered = orderedFirst.>>.orderedListRest
-                        |>> fun (h,ts) -> List.append [(List.empty,h)] ts
-                        |>> (List.map (fun (ts,s) -> { Text = s; Intend = ts |> List.length }) >> OrderedList)
-                      
-        let unorderedFirst = manyCharsBetween (skipString "* ") newline anyChar
-        
-        let unordered = unorderedFirst.>>.unorderedListRest
-                      |>> prepend
-                      |>> (List.map (fun (ts,s) -> { Text = s; Intend = ts |> List.length }) >> UnorderedList)
-        (ordered <|> unordered)
-        
+        let anyMarker = unorderedMarker <|> orderedMarker
+        let build kind first =
+            (many (listItem anyMarker))
+            |>> fun rest -> kind (toLevels ((0, first) :: rest)) // first item always opens level 0
+        let ordered = (attempt (orderedMarker >>. restOfLine true)) >>= build OrderedList
+        let unordered = (attempt (unorderedMarker >>. restOfLine true)) >>= build UnorderedList
+        ordered <|> unordered
+
     let text : Parser<_> =
+        // Consume only up to the next possible element boundary. (It used to consume to eof, which
+        // swallowed every element after the first line no other parser recognised.)
         let breakAt = [| '\n';'*'|]
-        ((manyCharsTill anyChar eof) |>> Text)
-        <|> (manyChars (noneOf breakAt) |>> Text)
+        (many1Chars (noneOf breakAt) |>> Text)
         <|> (restOfLine true |>> Text)
-        <|> (empty >>% Text "")
         
     let newline : Parser<_> = newline |>> fun _ -> Text (Environment.NewLine)
     

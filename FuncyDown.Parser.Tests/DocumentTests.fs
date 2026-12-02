@@ -171,3 +171,48 @@ let ``Heading 5`` () =
 let ``Heading 6`` () =
     let expected = emptyDocument |> addH6 text
     testRoundTrip expected
+
+
+module NestedListRegression =
+    open FuncyDown.Element
+
+    let private elems md = (parse md).Elements
+    let private isHeader size t e = (e = Header { Size = size; Text = t })
+    let private isCode lang code e = (e = BlockCode { Language = Some lang; Code = code })
+    let private noSwallow (els : Element list) =
+        not (els |> List.exists (function Text t when t.Contains "```" || t.Contains "## " -> true | _ -> false))
+
+    [<Fact>]
+    let ``Nested bullet list does not swallow rest of document`` () =
+        let els = elems "# A\n\n## B\n\n- item\n  - nested\n\n```bash\nx\n```\n\n## C\n\n```bash\ny\n```\n"
+        Assert.True(noSwallow els, sprintf "%A" els)
+        Assert.True(els |> List.exists (isHeader H1 "A"), sprintf "%A" els)
+        Assert.True(els |> List.exists (isCode "bash" "x"), sprintf "%A" els)
+        Assert.True(els |> List.exists (isHeader H2 "C"), sprintf "%A" els)
+        Assert.True(els |> List.exists (isCode "bash" "y"), sprintf "%A" els)
+
+    [<Fact>]
+    let ``Nested bullet list with 4 space indent`` () =
+        let els = elems "## B\n\n- item\n    - nested\n\n```bash\nx\n```\n\n## C\n\n"
+        Assert.True(noSwallow els, sprintf "%A" els)
+        Assert.True(els |> List.exists (isCode "bash" "x"), sprintf "%A" els)
+        Assert.True(els |> List.exists (isHeader H2 "C"), sprintf "%A" els)
+
+    [<Fact>]
+    let ``Nested ordered list with bullet child`` () =
+        let els = elems "## B\n\n1. item\n   - x\n\n```bash\nx\n```\n\n## C\n\n"
+        Assert.True(noSwallow els, sprintf "%A" els)
+        Assert.True(els |> List.exists (isCode "bash" "x"), sprintf "%A" els)
+        Assert.True(els |> List.exists (isHeader H2 "C"), sprintf "%A" els)
+
+    [<Fact>]
+    let ``Nested list directly followed by heading`` () =
+        let els = elems "- item\n  - nested\n## C\n\ntext\n\n"
+        Assert.True(noSwallow els, sprintf "%A" els)
+        Assert.True(els |> List.exists (isHeader H2 "C"), sprintf "%A" els)
+
+    [<Fact>]
+    let ``List item containing fenced code block`` () =
+        let els = elems "- item\n  ```bash\n  x\n  ```\n\n## C\n\n```bash\ny\n```\n"
+        Assert.True(els |> List.exists (isHeader H2 "C"), sprintf "%A" els)
+        Assert.True(els |> List.exists (isCode "bash" "y"), sprintf "%A" els)
